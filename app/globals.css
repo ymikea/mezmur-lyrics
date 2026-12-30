@@ -367,6 +367,63 @@ a.card:hover {
   font-size: 13px;
 }
 
+.card__snippets {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 10px;
+  border-left: 2px solid var(--border);
+}
+
+.card__snippet {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.search-status {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.search-status .card__meta {
+  margin-top: 0;
+}
+
+.search-status__clear {
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.search-status__clear:hover {
+  text-decoration: underline;
+}
+
+.search-highlight {
+  background: rgba(124, 58, 237, 0.14);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 2px;
+  font-weight: 600;
+}
+
+@media (prefers-color-scheme: dark) {
+  .search-highlight {
+    background: rgba(167, 139, 250, 0.25);
+  }
+}
+
 /* ---------- Badge ---------- */
 
 .badge {
