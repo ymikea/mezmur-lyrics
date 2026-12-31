@@ -18,6 +18,7 @@ CREATE TABLE public.mezmurs (
     language mezmur_language NOT NULL,
     liturgical_season liturgical_season NOT NULL,
     lyrics JSONB NOT NULL DEFAULT '[]'::jsonb,
+    audio_url TEXT,
     status review_status NOT NULL DEFAULT 'pending_review',
     created_at TIMESTAMPTZ DEFAULT TIMEZONE('utc', NOW()) NOT NULL,
     updated_at TIMESTAMPTZ DEFAULT TIMEZONE('utc', NOW()) NOT NULL

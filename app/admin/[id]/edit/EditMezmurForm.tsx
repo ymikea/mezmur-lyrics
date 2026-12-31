@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { LANGUAGES, LITURGICAL_SEASONS, Language, LiturgicalSeason, Mezmur, getGeezName } from '@/types/database';
+import { parseOptionalMediaUrl } from '@/utils/media';
 import StanzaEditor, { EditableStanza } from '@/components/StanzaEditor';
 import { updateMezmur } from '../../actions';
 
@@ -16,6 +17,7 @@ export default function EditMezmurForm({ mezmur }: EditMezmurFormProps) {
   const [title, setTitle] = useState(mezmur.title);
   const [language, setLanguage] = useState<Language>(mezmur.language);
   const [season, setSeason] = useState<LiturgicalSeason>(mezmur.liturgical_season);
+  const [audioUrl, setAudioUrl] = useState(mezmur.audio_url ?? '');
   const [stanzas, setStanzas] = useState<EditableStanza[]>(
     [...mezmur.lyrics]
       .sort((a, b) => a.stanza_order - b.stanza_order)
@@ -41,6 +43,16 @@ export default function EditMezmurForm({ mezmur }: EditMezmurFormProps) {
       return;
     }
 
+    let normalizedAudioUrl: string | null = null;
+    try {
+      normalizedAudioUrl = parseOptionalMediaUrl(audioUrl);
+    } catch (validationError) {
+      setError(
+        validationError instanceof Error ? validationError.message : 'Invalid audio/video link.',
+      );
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -49,6 +61,7 @@ export default function EditMezmurForm({ mezmur }: EditMezmurFormProps) {
         language,
         liturgical_season: season,
         lyrics: cleanStanzas,
+        audio_url: normalizedAudioUrl,
       });
       router.push('/admin');
       router.refresh();
@@ -98,6 +111,17 @@ export default function EditMezmurForm({ mezmur }: EditMezmurFormProps) {
             </option>
           ))}
         </select>
+      </label>
+
+      <label className="field">
+        Audio / Video Link (optional)
+        <input
+          type="url"
+          className="input"
+          placeholder="https://www.youtube.com/watch?v=... or audio URL"
+          value={audioUrl}
+          onChange={(event) => setAudioUrl(event.target.value)}
+        />
       </label>
 
       <StanzaEditor stanzas={stanzas} onChange={setStanzas} />
