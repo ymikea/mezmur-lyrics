@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { LANGUAGES, LITURGICAL_SEASONS, Language, LiturgicalSeason, getGeezName } from '@/types/database';
 import { createClient } from '@/utils/supabase/client';
+import { parseOptionalMediaUrl } from '@/utils/media';
 import StanzaEditor, { EditableStanza, createEmptyStanza } from '@/components/StanzaEditor';
 
 export default function SubmitPage() {
@@ -12,6 +13,7 @@ export default function SubmitPage() {
   const [title, setTitle] = useState('');
   const [language, setLanguage] = useState<Language>('Tigrinya');
   const [season, setSeason] = useState<LiturgicalSeason>('General');
+  const [audioUrl, setAudioUrl] = useState('');
   const [stanzas, setStanzas] = useState<EditableStanza[]>([createEmptyStanza(1)]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -34,15 +36,38 @@ export default function SubmitPage() {
       return;
     }
 
+    let normalizedAudioUrl: string | null = null;
+    try {
+      normalizedAudioUrl = parseOptionalMediaUrl(audioUrl);
+    } catch (validationError) {
+      setError(
+        validationError instanceof Error ? validationError.message : 'Invalid audio/video link.',
+      );
+      return;
+    }
+
     setLoading(true);
 
-    const { error: insertError } = await supabase.from('mezmurs').insert({
+    const payload: {
+      title: string;
+      language: Language;
+      liturgical_season: LiturgicalSeason;
+      lyrics: typeof cleanStanzas;
+      status: 'pending_review';
+      audio_url?: string;
+    } = {
       title: title.trim(),
       language,
       liturgical_season: season,
       lyrics: cleanStanzas,
       status: 'pending_review',
-    });
+    };
+
+    if (normalizedAudioUrl) {
+      payload.audio_url = normalizedAudioUrl;
+    }
+
+    const { error: insertError } = await supabase.from('mezmurs').insert(payload);
 
     setLoading(false);
 
@@ -95,6 +120,17 @@ export default function SubmitPage() {
               </option>
             ))}
           </select>
+        </label>
+
+        <label className="field">
+          Audio / Video Link (optional)
+          <input
+            type="url"
+            className="input"
+            placeholder="https://www.youtube.com/watch?v=... or audio URL"
+            value={audioUrl}
+            onChange={(event) => setAudioUrl(event.target.value)}
+          />
         </label>
 
         <StanzaEditor stanzas={stanzas} onChange={setStanzas} />

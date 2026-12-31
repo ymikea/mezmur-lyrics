@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/utils/supabase/server';
 import { Language, LiturgicalSeason, ReviewStatus, Stanza } from '@/types/database';
+import { parseOptionalMediaUrl } from '@/utils/media';
 
 const ensureStaff = async () => {
   const supabase = await createClient();
@@ -64,14 +65,16 @@ export interface UpdateMezmurInput {
   language: Language;
   liturgical_season: LiturgicalSeason;
   lyrics: Stanza[];
+  audio_url?: string | null;
 }
 
 export async function updateMezmur(id: string, input: UpdateMezmurInput) {
   const { supabase } = await ensureStaff();
+  const normalizedAudioUrl = parseOptionalMediaUrl(input.audio_url);
 
   const { data: existing, error: fetchError } = await supabase
     .from('mezmurs')
-    .select('title, language, liturgical_season, lyrics')
+    .select('*')
     .eq('id', id)
     .maybeSingle();
 
@@ -79,17 +82,34 @@ export async function updateMezmur(id: string, input: UpdateMezmurInput) {
     throw new Error(fetchError.message);
   }
 
+  const hasAudioColumn = !existing || 'audio_url' in existing;
+  const existingAudioUrl =
+    existing && typeof existing.audio_url === 'string' ? existing.audio_url : null;
+
   const contentChanged =
     !existing ||
     existing.title !== input.title ||
     existing.language !== input.language ||
     existing.liturgical_season !== input.liturgical_season ||
-    JSON.stringify(existing.lyrics) !== JSON.stringify(input.lyrics);
+    JSON.stringify(existing.lyrics) !== JSON.stringify(input.lyrics) ||
+    existingAudioUrl !== normalizedAudioUrl;
 
-  const { error } = await supabase
-    .from('mezmurs')
-    .update(contentChanged ? { ...input, updated_at: new Date().toISOString() } : { ...input })
-    .eq('id', id);
+  const updatePayload: Record<string, unknown> = {
+    title: input.title,
+    language: input.language,
+    liturgical_season: input.liturgical_season,
+    lyrics: input.lyrics,
+  };
+
+  if (hasAudioColumn || normalizedAudioUrl !== null) {
+    updatePayload.audio_url = normalizedAudioUrl;
+  }
+
+  if (contentChanged) {
+    updatePayload.updated_at = new Date().toISOString();
+  }
+
+  const { error } = await supabase.from('mezmurs').update(updatePayload).eq('id', id);
 
   if (error) {
     throw new Error(error.message);

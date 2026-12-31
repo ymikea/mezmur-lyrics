@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { Mezmur, ReviewStatus } from '@/types/database';
 import { renderStanzaText } from '@/utils/lyrics';
+import { safeMediaUrl } from '@/utils/media';
 import { deleteMezmur, updateMezmurStatus } from './actions';
 
 interface AdminTableProps {
@@ -108,6 +109,7 @@ export default function AdminTable({ mezmurs, canDelete }: AdminTableProps) {
         {visibleMezmurs.length === 0 && <p className="card__meta">No mezmurs match this filter.</p>}
         {visibleMezmurs.map((mezmur) => {
           const wasEdited = mezmur.updated_at !== mezmur.created_at;
+          const verifiedAudioUrl = safeMediaUrl(mezmur.audio_url);
           return (
             <article key={mezmur.id} className="card">
               <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
@@ -123,6 +125,19 @@ export default function AdminTable({ mezmurs, canDelete }: AdminTableProps) {
               </div>
               <p className="card__meta">
                 {mezmur.language} • {mezmur.liturgical_season}
+                {verifiedAudioUrl && (
+                  <>
+                    {' • '}
+                    <a
+                      href={verifiedAudioUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ color: 'var(--accent)', textDecoration: 'underline' }}
+                    >
+                      Audio link
+                    </a>
+                  </>
+                )}
               </p>
 
               <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>

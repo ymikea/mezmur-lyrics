@@ -6,6 +6,7 @@ import { LANGUAGES, Language, Mezmur } from '@/types/database';
 import { renderStanzaText } from '@/utils/lyrics';
 import { togglePinnedId, usePinnedQueue } from '@/utils/pinnedQueue';
 import PresentationMode, { requestBrowserFullscreen } from '@/components/PresentationMode';
+import MezmurAudioSection from '@/components/MezmurAudioSection';
 
 interface MezmurLanguageTabsProps {
   mezmursByLanguage: Partial<Record<Language, Mezmur>>;
@@ -84,6 +85,13 @@ export default function MezmurLanguageTabs({
       <p className="card__meta" style={{ marginTop: 10 }}>
         {activeMezmur.language} • {activeMezmur.liturgical_season}
       </p>
+
+      <MezmurAudioSection
+        key={activeMezmur.id}
+        title={activeMezmur.title}
+        language={activeMezmur.language}
+        audioUrl={activeMezmur.audio_url}
+      />
 
       <section className="card" style={{ marginTop: 12 }}>
         {stanzas.map((stanza) => (

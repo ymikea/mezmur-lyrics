@@ -68,6 +68,7 @@ export interface Mezmur {
   language: Language;
   liturgical_season: LiturgicalSeason;
   lyrics: Stanza[];
+  audio_url?: string | null;
   status: ReviewStatus;
   created_at: string;
   updated_at: string;
